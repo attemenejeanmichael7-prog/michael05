@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projet Économie Circulaire GCB Cocoa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Earth Tones -->
+    <!-- Application Structure Plan: L'application est structurée comme un tableau de bord vertical à page unique avec une navigation fixe. Cette approche a été choisie pour permettre une exploration fluide et intuitive, contrairement à la structure linéaire du rapport. L'utilisateur commence par une vue d'ensemble (Dashboard) avec les chiffres clés, puis peut plonger dans des sections thématiques (Problème/Solution, Détails du Projet, Acteurs, Impacts/Risques). Cette architecture transforme un document dense en une expérience narrative et interactive, facilitant la synthèse de l'information et la compréhension des liens de causalité. Les interactions (onglets, accordéons) permettent de masquer la complexité et de la révéler à la demande de l'utilisateur. -->
+    <!-- Visualization & Content Choices: 
+        - Budget (Source Info) -> Goal: Comparer -> Viz: Donut Chart -> Interaction: Survol pour détails -> Justification: Visualisation immédiate des parts de co-financement -> Library: Chart.js.
+        - Théorie du Changement (Source Info) -> Goal: Organiser/Expliquer -> Viz: Diagramme de flux HTML/CSS -> Interaction: Statique mais visuellement guidé -> Justification: Simplifie un concept complexe en une séquence logique facile à suivre sans librairie externe.
+        - Parties Prenantes (Source Info) -> Goal: Organiser/Informer -> Viz: Grille de cartes interactive -> Interaction: Clic pour détails (simulé par un état de survol) -> Justification: Plus engageant et lisible qu'un tableau dense.
+        - Risques (Source Info) -> Goal: Informer/Organiser -> Viz: Accordéon -> Interaction: Clic pour afficher les mesures d'atténuation -> Justification: Organise l'information de manière compacte et évite de surcharger l'utilisateur.
+        - Chronogramme (Source Info) -> Goal: Montrer l'évolution -> Viz: Timeline HTML/CSS -> Interaction: Statique -> Justification: Offre une vue d'ensemble claire des phases du projet sur 3 ans. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #402A24;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #C0774D;
+            border-bottom-color: #C0774D;
+        }
+        .tab-button.active {
+            background-color: #C0774D;
+            color: #FFFFFF;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header & Navigation -->
+    <header class="bg-[#FDFBF8]/80 backdrop-blur-sm sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <h1 class="text-xl font-bold text-[#6F4E37]">GCB Cocoa Circulaire</h1>
+                </div>
+                <nav class="hidden md:flex md:space-x-8">
+                    <a href="#overview" class="nav-link font-medium px-1 py-2 text-sm">Vue d'ensemble</a>
+                    <a href="#problem-solution" class="nav-link font-medium px-1 py-2 text-sm">Défi & Solution</a>
+                    <a href="#project-details" class="nav-link font-medium px-1 py-2 text-sm">Le Projet</a>
+                    <a href="#stakeholders" class="nav-link font-medium px-1 py-2 text-sm">Les Acteurs</a>
+                    <a href="#impacts-risks" class="nav-link font-medium px-1 py-2 text-sm">Impacts & Risques</a>
+                </nav>
+                 <div class="md:hidden">
+                    <select id="mobile-nav" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                        <option value="#overview">Vue d'ensemble</option>
+                        <option value="#problem-solution">Défi & Solution</option>
+                        <option value="#project-details">Le Projet</option>
+                        <option value="#stakeholders">Les Acteurs</option>
+                        <option value="#impacts-risks">Impacts & Risques</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+
+        <!-- Hero Section -->
+        <section class="text-center mb-16">
+            <h2 class="text-3xl md:text-5xl font-bold text-[#6F4E37] mb-4">Économie Circulaire du Cacao</h2>
+            <p class="max-w-3xl mx-auto text-lg text-[#402A24] leading-relaxed">
+                Transformer les résidus de l'industrie cacaoyère en Côte d'Ivoire en une double opportunité : une source d'énergie propre et un engrais naturel pour une agriculture durable.
+            </p>
+        </section>
+
+        <!-- Overview / Dashboard -->
+        <section id="overview" class="scroll-mt-20 mb-16">
+            <h3 class="text-2xl md:text-3xl font-bold text-center mb-10 text-[#6F4E37]">Le Projet en Chiffres</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                    <div class="text-4xl font-bold text-[#C0774D] mb-2">$25M</div>
+                    <div class="text-lg font-semibold text-[#402A24]">Budget Global</div>
+                    <p class="text-sm text-gray-500">Sur 3 ans</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                    <div class="text-4xl font-bold text-[#C0774D]">+15%</div>
+                    <div class="text-lg font-semibold text-[#402A24]">Revenu Producteurs</div>
+                    <p class="text-sm text-gray-500">Objectif d'augmentation nette</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                    <div class="text-4xl font-bold text-[#C0774D]">-20%</div>
+                    <div class="text-lg font-semibold text-[#402A24]">Émissions GES</div>
+                    <p class="text-sm text-gray-500">Objectif de réduction</p>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 md:p-8 rounded-lg shadow-lg">
+                <h4 class="text-xl font-bold text-center mb-6 text-[#402A24]">Répartition du Financement</h4>
+                <div class="chart-container">
+                    <canvas id="budgetChart"></canvas>
+                </div>
+                <p class="text-center text-sm text-gray-600 mt-4">Ce graphique illustre la structure de cofinancement du projet, mettant en évidence la collaboration entre les secteurs privé, public et les bailleurs internationaux. Survolez les sections pour plus de détails.</p>
+            </div>
+        </section>
+
+        <!-- Problem & Solution -->
+        <section id="problem-solution" class="scroll-mt-20 mb-16">
+            <h3 class="text-2xl md:text-3xl font-bold text-center mb-10 text-[#6F4E37]">Du Défi à l'Opportunité</h3>
+            <p class="text-center max-w-3xl mx-auto mb-12">Chaque année, des millions de tonnes de résidus de cacao génèrent des problématiques environnementales sérieuses. Ce projet transforme ce passif en un actif pour l'économie et l'environnement, en appliquant les principes de l'économie circulaire.</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                <!-- The Problem -->
+                <div class="space-y-4">
+                    <h4 class="font-bold text-xl text-center mb-4">Le Problème : Les Impacts Négatifs</h4>
+                    <div class="bg-white p-4 rounded-lg shadow-md flex items-center space-x-4">
+                        <span class="text-3xl">🌍</span>
+                        <div>
+                            <h5 class="font-semibold">Pollution des sols et des eaux</h5>
+                            <p class="text-sm text-gray-600">Les coques en décomposition acidifient les terres et contaminent les nappes phréatiques.</p>
+                        </div>
+                    </div>
+                     <div class="bg-white p-4 rounded-lg shadow-md flex items-center space-x-4">
+                        <span class="text-3xl">💨</span>
+                        <div>
+                            <h5 class="font-semibold">Émissions de Gaz à Effet de Serre</h5>
+                            <p class="text-sm text-gray-600">La combustion à l'air libre libère CO2 et méthane.</p>
+                        </div>
+                    </div>
+                     <div class="bg-white p-4 rounded-lg shadow-md flex items-center space-x-4">
+                        <span class="text-3xl">🌿</span>
+                        <div>
+                            <h5 class="font-semibold">Dégradation des sols agricoles</h5>
+                            <p class="text-sm text-gray-600">L'absence de retour de la matière organique appauvrit les sols.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- The Solution Flow -->
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h4 class="font-bold text-xl text-center mb-6">La Solution : La Chaîne de Valeur Circulaire</h4>
+                     <div class="space-y-4 text-center">
+                        <div class="p-4 bg-yellow-100 rounded-lg">
+                            <p class="font-semibold">1. Résidus de Cacao</p>
+                            <p class="text-sm">Collecte des coques et autres déchets</p>
+                        </div>
+                        <div class="text-2xl font-bold text-[#C0774D]">↓</div>
+                        <div class="p-4 bg-green-100 rounded-lg">
+                            <p class="font-semibold">2. Transformation</p>
+                            <p class="text-sm">Production de Biomasse Énergétique & Engrais Organiques</p>
+                        </div>
+                         <div class="text-2xl font-bold text-[#C0774D]">↓</div>
+                        <div class="p-4 bg-blue-100 rounded-lg">
+                            <p class="font-semibold">3. Marché & Adoption</p>
+                            <p class="text-sm">Vente aux industries et agriculteurs</p>
+                        </div>
+                         <div class="text-2xl font-bold text-[#C0774D]">↓</div>
+                         <div class="p-4 bg-purple-100 rounded-lg">
+                            <p class="font-semibold">4. Impacts Positifs</p>
+                            <p class="text-sm">Revenus accrus, pollution réduite, sols régénérés</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Project Details -->
+        <section id="project-details" class="scroll-mt-20 mb-16">
+            <h3 class="text-2xl md:text-3xl font-bold text-center mb-10 text-[#6F4E37]">Au Cœur du Projet</h3>
+            <p class="text-center max-w-3xl mx-auto mb-12">Le projet s'articule autour de quatre résultats clés, chacun avec des activités spécifiques visant à construire des filières pérennes et à garantir l'adoption des solutions par les acteurs locaux. Naviguez entre les onglets pour découvrir les détails de chaque composante.</p>
+            <div class="bg-white p-6 md:p-8 rounded-lg shadow-lg">
+                <div class="mb-6 border-b border-gray-200">
+                    <nav class="-mb-px flex flex-wrap justify-center gap-2 md:gap-4" aria-label="Tabs">
+                        <button class="tab-button active shrink-0 rounded-t-lg border border-b-0 px-4 py-2 text-sm font-medium" data-tab="tab1">Filière Biomasse</button>
+                        <button class="tab-button shrink-0 rounded-t-lg border border-b-0 px-4 py-2 text-sm font-medium" data-tab="tab2">Filière Engrais</button>
+                        <button class="tab-button shrink-0 rounded-t-lg border border-b-0 px-4 py-2 text-sm font-medium" data-tab="tab3">Adoption</button>
+                        <button class="tab-button shrink-0 rounded-t-lg border border-b-0 px-4 py-2 text-sm font-medium" data-tab="tab4">Pérennisation</button>
+                    </nav>
+                </div>
+                <div id="tab-content">
+                    <div class="tab-panel" id="tab1">
+                        <h4 class="font-bold text-lg mb-2">Résultat 1 : Rendre la filière biomasse opérationnelle</h4>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong>Étude & Conception (Mois 1-6) :</strong> Réaliser une étude de faisabilité et sélectionner les technologies de densification (briquettes, pellets).</li>
+                            <li><strong>Construction (Mois 7-18) :</strong> Construire et équiper deux unités de transformation pilotes.</li>
+                            <li><strong>Opérations & Formation (Mois 19-36) :</strong> Lancer la production, former les techniciens et établir des contrats d'approvisionnement et de vente.</li>
+                        </ul>
+                    </div>
+                    <div class="tab-panel hidden" id="tab2">
+                         <h4 class="font-bold text-lg mb-2">Résultat 2 : Rendre la filière engrais organiques opérationnelle</h4>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong>Recherche & Validation (Mois 1-9) :</strong> Développer et valider un protocole de compostage optimisé en partenariat avec des instituts de recherche.</li>
+                            <li><strong>Installation & Production (Mois 10-24) :</strong> Mettre en place deux sites de compostage pilotes et produire les premiers lots.</li>
+                            <li><strong>Distribution & Démonstration (Mois 25-36) :</strong> Établir un réseau de distribution et créer des parcelles de démonstration.</li>
+                        </ul>
+                    </div>
+                    <div class="tab-panel hidden" id="tab3">
+                        <h4 class="font-bold text-lg mb-2">Résultat 3 : Assurer l'adoption par les producteurs & industries</h4>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong>Sensibilisation (Mois 1-12) :</strong> Organiser des workshops, séminaires et campagnes de communication pour promouvoir les bénéfices des nouvelles filières.</li>
+                            <li><strong>Démonstration & Incitation (Mois 13-36) :</strong> Mettre en place des parcelles de démonstration et un mécanisme de subvention initiale pour encourager l'adoption.</li>
+                        </ul>
+                    </div>
+                     <div class="tab-panel hidden" id="tab4">
+                         <h4 class="font-bold text-lg mb-2">Résultat 4 : Établir les partenariats et la pérennisation</h4>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong>Mobilisation des Partenaires (Mois 1-9) :</strong> Signer des protocoles d'entente avec les ministères et les partenaires financiers.</li>
+                            <li><strong>Cadre Institutionnel (Mois 10-24) :</strong> Créer une entité de gestion de type PPP et élaborer un plan d'affaires pour l'après-projet.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stakeholders -->
+        <section id="stakeholders" class="scroll-mt-20 mb-16">
+            <h3 class="text-2xl md:text-3xl font-bold text-center mb-10 text-[#6F4E37]">Les Acteurs du Changement</h3>
+            <p class="text-center max-w-3xl mx-auto mb-12">Le succès de ce projet repose sur une collaboration étroite entre diverses parties prenantes, allant des producteurs de cacao aux décideurs politiques. Chacun joue un rôle crucial dans la création et le maintien de cette nouvelle économie circulaire.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-5 rounded-lg shadow-md hover:shadow-xl transition-shadow">
+                    <h4 class="font-bold text-lg mb-2">Producteurs de cacao</h4>
+                    <p class="text-sm">Fournisseurs de résidus et bénéficiaires des engrais. Leur adhésion est clé.</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow-md hover:shadow-xl transition-shadow">
+                    <h4 class="font-bold text-lg mb-2">GCB Cocoa</h4>
+                    <p class="text-sm">Maître d'œuvre, investisseur et facilitateur de la chaîne d'approvisionnement.</p>
+                </div>
+                 <div class="bg-white p-5 rounded-lg shadow-md hover:shadow-xl transition-shadow">
+                    <h4 class="font-bold text-lg mb-2">Ministères & État</h4>
+                    <p class="text-sm">Partenaires institutionnels qui fournissent le cadre réglementaire et politique.</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow-md hover:shadow-xl transition-shadow">
+                    <h4 class="font-bold text-lg mb-2">Partenaires Financiers</h4>
+                    <p class="text-sm">Co-financiers (BAD, UE, Fonds Vert) qui permettent la réalisation du projet.</p>
+                </div>
+                 <div class="bg-white p-5 rounded-lg shadow-md hover:shadow-xl transition-shadow">
+                    <h4 class="font-bold text-lg mb-2">Industries Locales</h4>
+                    <p class="text-sm">Acheteurs de la biomasse, créant un marché pour l'énergie renouvelable.</p>
+                </div>
+                 <div class="bg-white p-5 rounded-lg shadow-md hover:shadow-xl transition-shadow">
+                    <h4 class="font-bold text-lg mb-2">ONG & Société Civile</h4>
+                    <p class="text-sm">Relais essentiels pour la sensibilisation et la formation des communautés.</p>
+                </div>
+                 <div class="bg-white p-5 rounded-lg shadow-md hover:shadow-xl transition-shadow">
+                    <h4 class="font-bold text-lg mb-2">Communautés Locales</h4>
+                    <p class="text-sm">Bénéficiaires des emplois créés et d'un environnement plus sain.</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow-md hover:shadow-xl transition-shadow">
+                    <h4 class="font-bold text-lg mb-2">Instituts de Recherche</h4>
+                    <p class="text-sm">Fournisseurs de l'expertise technique pour optimiser les processus.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Impacts & Risks -->
+        <section id="impacts-risks" class="scroll-mt-20">
+            <h3 class="text-2xl md:text-3xl font-bold text-center mb-10 text-[#6F4E37]">Impacts Attendus & Gestion des Risques</h3>
+            <p class="text-center max-w-3xl mx-auto mb-12">Le projet vise des impacts significatifs sur les plans économique, social et environnemental. Une gestion proactive des risques est également prévue pour assurer l'atteinte de ces objectifs ambitieux.</p>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 md:p-8 rounded-lg shadow-lg">
+                    <h4 class="font-bold text-xl text-center mb-6">Objectifs de Développement Durable (ODD) ciblés</h4>
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <span class="bg-yellow-500 text-white font-bold py-2 px-3 rounded-md text-sm" title="Énergie propre et d'un coût abordable">ODD 7</span>
+                        <span class="bg-red-500 text-white font-bold py-2 px-3 rounded-md text-sm" title="Travail décent et croissance économique">ODD 8</span>
+                        <span class="bg-green-600 text-white font-bold py-2 px-3 rounded-md text-sm" title="Consommation et production responsables">ODD 12</span>
+                        <span class="bg-blue-500 text-white font-bold py-2 px-3 rounded-md text-sm" title="Lutte contre les changements climatiques">ODD 13</span>
+                        <span class="bg-green-800 text-white font-bold py-2 px-3 rounded-md text-sm" title="Vie terrestre">ODD 15</span>
+                    </div>
+                </div>
+                <div class="bg-white p-6 md:p-8 rounded-lg shadow-lg">
+                    <h4 class="font-bold text-xl text-center mb-6">Analyse des Risques & Mesures d'Atténuation</h4>
+                    <div class="space-y-2" id="risk-accordion">
+                        <div class="accordion-item">
+                            <button class="accordion-header w-full text-left font-semibold p-3 bg-gray-100 rounded-t-lg hover:bg-gray-200 transition flex justify-between items-center">Instabilité politique ou réglementaire <span class="accordion-icon">+</span></button>
+                            <div class="accordion-content hidden p-3 border border-t-0 rounded-b-lg">
+                                <p class="text-sm">Engagement de haut niveau avec le gouvernement, formalisation d'un PPP, diversification des partenaires.</p>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <button class="accordion-header w-full text-left font-semibold p-3 bg-gray-100 rounded-t-lg hover:bg-gray-200 transition flex justify-between items-center">Faible adoption par les producteurs <span class="accordion-icon">+</span></button>
+                            <div class="accordion-content hidden p-3 border border-t-0 rounded-b-lg">
+                                <p class="text-sm">Campagnes de sensibilisation intensives, subventions initiales, preuves concrètes via des parcelles de démonstration.</p>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <button class="accordion-header w-full text-left font-semibold p-3 bg-gray-100 rounded-t-lg hover:bg-gray-200 transition flex justify-between items-center">Faible demande pour la biomasse <span class="accordion-icon">+</span></button>
+                            <div class="accordion-content hidden p-3 border border-t-0 rounded-b-lg">
+                                <p class="text-sm">Étude de marché approfondie, négociation de contrats de vente avant la production, promotion des avantages économiques.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white mt-16 border-t">
+        <div class="container mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center text-gray-500">
+            <p>&copy; 2025 GCB Cocoa Côte d’Ivoire. Tous droits réservés.</p>
+            <p class="text-sm">Un projet pour une cacaoculture durable et innovante.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Chart.js: Budget Chart
+            const ctx = document.getElementById('budgetChart').getContext('2d');
+            const budgetData = {
+                labels: ['GCB Cocoa', 'BAD', 'Union Européenne', 'Fonds Vert Climat'],
+                datasets: [{
+                    label: 'Financement du Projet',
+                    data: [10000000, 7500000, 5000000, 2500000],
+                    backgroundColor: [
+                        '#6F4E37', // Brown
+                        '#C0774D', // Light Brown
+                        '#D8AB88', // Beige
+                        '#A2D4AB'  // Light Green
+                    ],
+                    hoverOffset: 4
+                }]
+            };
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: budgetData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(context.parsed);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Tabs for Project Details
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    const targetTab = button.getAttribute('data-tab');
+                    
+                    tabPanels.forEach(panel => {
+                        if (panel.id === targetTab) {
+                            panel.classList.remove('hidden');
+                        } else {
+                            panel.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            // Accordion for Risks
+            const accordionHeaders = document.querySelectorAll('.accordion-header');
+            accordionHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const content = header.nextElementSibling;
+                    const icon = header.querySelector('.accordion-icon');
+                    const isOpen = !content.classList.contains('hidden');
+
+                    // Optional: Close other accordions
+                    // document.querySelectorAll('.accordion-content').forEach(c => c.classList.add('hidden'));
+                    // document.querySelectorAll('.accordion-icon').forEach(i => i.textContent = '+');
+
+                    if(isOpen) {
+                        content.classList.add('hidden');
+                        icon.textContent = '+';
+                    } else {
+                        content.classList.remove('hidden');
+                        icon.textContent = '-';
+                    }
+                });
+            });
+
+            // Smooth scrolling for nav links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+            
+             // Mobile navigation
+            const mobileNav = document.getElementById('mobile-nav');
+            mobileNav.addEventListener('change', function(e) {
+                const targetId = e.target.value;
+                 document.querySelector(targetId).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+
+            // Active nav link on scroll
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            function updateActiveLink() {
+                let index = sections.length;
+
+                while(--index && window.scrollY + 100 < sections[index].offsetTop) {}
+                
+                navLinks.forEach((link) => link.classList.remove('active'));
+                if (index >= 0) {
+                    const activeLink = document.querySelector(`.nav-link[href="#${sections[index].id}"]`);
+                    if(activeLink) {
+                       activeLink.classList.add('active');
+                    }
+                }
+            }
+
+            window.addEventListener('scroll', updateActiveLink);
+            updateActiveLink();
+
+        });
+    </script>
+</body>
+</html>
